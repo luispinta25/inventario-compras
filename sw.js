@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'ferrisoluciones-inventario-0.2.0-20261127.1';
+const CACHE_NAME = 'ferrisoluciones-inventario-0.2.0-20261127.2';
 const APP_SHELL = [
   '/',
   '/index.html',

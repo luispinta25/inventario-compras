@@ -575,8 +575,104 @@
     });
   }
 
+  function buildPlainExplanation(product, rel) {
+    const u = (product.unidad || "unidades").toLowerCase();
+    const uCompra = (rel.unidad_compra || product.unidad || "unidades").toLowerCase();
+    const totalDias = num(rel.cobertura_usada) + num(rel.plazo_usado);
+    const sentences = [];
+
+    // 1. Situación actual de stock
+    if (product.stock <= 0) {
+      sentences.push(`Actualmente este producto está agotado en tienda (0 ${u}).`);
+    } else if (product.stock_minimo > 0 && product.stock < product.stock_minimo) {
+      sentences.push(
+        `Actualmente quedan ${product.stock} ${u} en tienda, por debajo del mínimo configurado (${product.stock_minimo} ${u}).`,
+      );
+    } else {
+      sentences.push(`Actualmente hay ${product.stock} ${u} en tienda.`);
+    }
+
+    if (product.en_camino > 0) {
+      sentences.push(
+        `Además ya vienen ${product.en_camino} ${u} en camino de un pedido confirmado.`,
+      );
+    }
+
+    if (product.anotaciones?.length) {
+      const maxNote = product.anotaciones.reduce(
+        (m, a) => Math.max(m, num(a.cantidad_sugerida)),
+        0,
+      );
+      sentences.push(
+        `Hay una anotación pendiente desde el punto de venta pidiendo ${maxNote} ${u}.`,
+      );
+    }
+
+    // 2. Comportamiento de ventas en lenguaje natural
+    if (product.ajuste_quiebre) {
+      sentences.push(
+        `En el último mes las ventas bajaron porque se quedó sin stock, pero en los últimos 90 días se vendieron ${product.vendido_90d} ${u} (y ${product.vendido_180d} ${u} en 6 meses).`,
+      );
+    } else if (product.vendido_30d > 0 || product.vendido_90d > 0) {
+      sentences.push(
+        `En los últimos 30 días se vendieron ${product.vendido_30d} ${u}, y en los últimos 90 días fueron ${product.vendido_90d} ${u}.`,
+      );
+    } else if (product.vendido_180d > 0) {
+      sentences.push(
+        `No tuvo ventas en los últimos 3 meses, pero en los últimos 6 meses se vendieron ${product.vendido_180d} ${u}.`,
+      );
+    } else if (product.stock_minimo > 0) {
+      sentences.push(
+        `No registra ventas recientes, pero tiene configurado un stock mínimo de ${product.stock_minimo} ${u}.`,
+      );
+    } else {
+      sentences.push(`No registra ventas en los últimos 6 meses.`);
+    }
+
+    // 3. Cobertura y conclusión clara
+    if (rel.cantidad_sugerida > 0) {
+      const respaldo =
+        rel.stock_seguridad > 0
+          ? ` más un respaldo de ${rel.stock_seguridad} ${u} por si aumentan las ventas`
+          : "";
+      sentences.push(
+        `Para cubrir los próximos ${totalDias} días (${rel.cobertura_usada} días hasta el siguiente pedido + ${rel.plazo_usado} días de entrega)${respaldo}, conviene tener ${rel.objetivo} ${u} en tienda.`,
+      );
+      const eq =
+        num(rel.factor_conversion) > 1
+          ? ` (equivalente a ${num(rel.cantidad_sugerida) * num(rel.factor_conversion)} ${u})`
+          : "";
+      sentences.push(
+        `Por eso te sugerimos pedir ${rel.cantidad_sugerida} ${uCompra}${eq}.`,
+      );
+    } else {
+      sentences.push(
+        `Con lo que ya tienes en tienda${product.en_camino > 0 ? " y en camino" : ""} cubres los próximos ${totalDias} días, así que por ahora no es necesario pedir más.`,
+      );
+    }
+
+    return sentences;
+  }
+
   function openFormulaModal(product, rel) {
-    openInfoDialog(`Cálculo sugerido · ${product.nombre}`, (body) => {
+    openInfoDialog(`¿Por qué esta sugerencia? · ${product.nombre}`, (body) => {
+      const uCompra = rel.unidad_compra || product.unidad || "unidades";
+      const summaryBox = node("div", null, "order-why-summary");
+      const headline =
+        rel.cantidad_sugerida > 0
+          ? `Te sugerimos pedir ${rel.cantidad_sugerida} ${uCompra}`
+          : "Por ahora no hace falta pedir";
+      summaryBox.append(node("h4", headline, "order-why-headline"));
+
+      const sentences = buildPlainExplanation(product, rel);
+      sentences.forEach((txt) => {
+        summaryBox.append(node("p", txt, "order-why-text"));
+      });
+      body.append(summaryBox);
+
+      // Detalle técnico colapsable para administración / revisión avanzada
+      const details = node("details", null, "order-why-details");
+      details.append(node("summary", "Ver detalle técnico del cálculo"));
       const list = node("dl", null, "order-formula-grid");
       const items = [
         ["Stock actual", `${product.stock} ${product.unidad || ""}`],
@@ -588,19 +684,19 @@
         ],
         [
           "Demanda diaria ponderada",
-          `${product.promedio_diario}/día${product.ajuste_quiebre ? " (corregido por quiebre de stock)" : ""}`,
+          `${product.promedio_diario}/día${product.ajuste_quiebre ? " (corregido por quiebre)" : ""}`,
         ],
         ["Clasificación ABC (180d)", `Clase ${product.abc}`],
         [
           "Cobertura + plazo aplicados",
           `${rel.cobertura_usada}d cobertura + ${rel.plazo_usado}d entrega`,
         ],
-        ["Stock de seguridad calculado", `${rel.stock_seguridad} ${product.unidad || ""}`],
+        ["Stock de seguridad", `${rel.stock_seguridad} ${product.unidad || ""}`],
         ["Punto de reorden (ROP)", `${rel.rop} ${product.unidad || ""}`],
         ["Nivel objetivo de stock", `${rel.objetivo} ${product.unidad || ""}`],
         ["Necesidad neta (base)", `${rel.necesidad_base} ${product.unidad || ""}`],
         [
-          "Cantidad sugerida a pedir",
+          "Cantidad sugerida",
           `${rel.cantidad_sugerida} ${rel.unidad_compra || product.unidad || "unid."} (× ${rel.factor_conversion})`,
         ],
       ];
@@ -609,7 +705,8 @@
         div.append(node("dt", k), node("dd", v));
         list.append(div);
       });
-      body.append(list);
+      details.append(list);
+      body.append(details);
     });
   }
 
