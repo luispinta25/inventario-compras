@@ -136,6 +136,33 @@
     });
   }
 
+  function lockBackdropScroll(dialog, scrollEl) {
+    const canScroll = (el, dy) => {
+      if (!el || el.scrollHeight <= el.clientHeight) return false;
+      if (dy < 0) return el.scrollTop > 0;
+      if (dy > 0) return el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      return false;
+    };
+    const onWheel = (event) => {
+      const target = scrollEl && scrollEl.contains(event.target) ? scrollEl : null;
+      if (!canScroll(target, event.deltaY)) event.preventDefault();
+    };
+    let lastTouchY = 0;
+    const onTouchStart = (event) => {
+      if (event.touches.length === 1) lastTouchY = event.touches[0].clientY;
+    };
+    const onTouchMove = (event) => {
+      if (event.touches.length !== 1) return;
+      const dy = lastTouchY - event.touches[0].clientY;
+      lastTouchY = event.touches[0].clientY;
+      const target = scrollEl && scrollEl.contains(event.target) ? scrollEl : null;
+      if (!canScroll(target, dy)) event.preventDefault();
+    };
+    dialog.addEventListener("wheel", onWheel, { passive: false });
+    dialog.addEventListener("touchstart", onTouchStart, { passive: true });
+    dialog.addEventListener("touchmove", onTouchMove, { passive: false });
+  }
+
   function openInfoDialog(titleText, buildBody) {
     const dialog = node("dialog", null, "order-compare-dialog");
     dialog.setAttribute("closedby", "any");
@@ -153,6 +180,7 @@
 
     dialog.append(header, body);
     attachLightDismissFallback(dialog);
+    lockBackdropScroll(dialog, body);
     dialog.addEventListener("close", () => dialog.remove());
     document.body.append(dialog);
     dialog.showModal();
