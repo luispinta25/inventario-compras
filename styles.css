@@ -1166,3 +1166,106 @@ body.mobile-capture-only .topbar-brand img { display: block; width: 38px; height
 /* Mantener las etiquetas accesibles dentro de cada enlace móvil. */
 .module-nav-item { position: relative; }
 @media(max-width:760px) { [data-module-panel="purchase-orders"] .app-header { flex-wrap: wrap; } .orders-header-actions { width: 100%; } .orders-shell { width: 100%; margin-top: 0; } }
+
+/* Renovación Pedidos v2: proveedores primero, tabla responsiva con container queries y comparador modal */
+.orders-provider-quickfilters { display: flex; align-items: center; gap: 10px; }
+.orders-toggle-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 650; color: var(--ink); cursor: pointer; user-select: none; }
+.orders-toggle-pill input { width: auto; margin: 0; accent-color: var(--accent-dark); }
+.orders-provider-card-v2 { align-items: flex-start; transition: border-color .15s, box-shadow .15s; }
+.orders-provider-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.orders-provider-meta { color: var(--muted); font-size: 12px; }
+.orders-provider-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.orders-provider-arrow { font-size: 18px; color: var(--muted); align-self: center; }
+
+.order-pill { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 750; line-height: 1.3; white-space: nowrap; }
+.order-pill-danger { background: #ffe4e2; color: #b42318; }
+.order-pill-warn { background: #fff2cc; color: #8a5300; }
+.order-pill-info { background: #e0f2fe; color: #0369a1; }
+.order-pill-ok { background: #dcfce7; color: #166534; }
+.order-pill-confirmed { background: #e6f4ea; color: #137333; }
+.order-pill-legacy { background: #f1f5f9; color: #475569; }
+.order-pill-muted { background: #f4f6f8; color: var(--muted); }
+.order-pill-abc-a { background: #fef3c7; color: #92400e; }
+.order-pill-abc-b { background: #e0e7ff; color: #3730a3; }
+.order-pill-abc-c, .order-pill-abc-d { background: #f1f5f9; color: #64748b; }
+
+.orders-sheet-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.orders-tab { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.orders-tab:hover { border-color: var(--accent); }
+.orders-tab.is-active { background: var(--accent); border-color: #bd8400; color: #181818; }
+
+.orders-sheet-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.orders-search-inline { flex: 1 1 320px; margin: 0; }
+
+/* Responsive table (modern-web-guidance: sticky headers + @container stacked layout) */
+.orders-table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: min(68vh, 720px); border: 1px solid var(--line); border-radius: 10px; background: #fff; container-type: inline-size; }
+.orders-sheet-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; --label-2: "Estado"; --label-3: "Stock / Mín"; --label-4: "Ventas (30d / 90d)"; --label-5: "Precio y comparativa"; --label-6: "Sugerido"; --label-7: "Pedir"; }
+.orders-sheet-table thead { position: sticky; inset-block-start: 0; z-index: 3; }
+.orders-sheet-table thead th { background: #f8fafc; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.orders-sheet-table tbody th, .orders-sheet-table tbody td { padding: 11px 12px; border-bottom: 1px solid #edf0f3; vertical-align: middle; text-align: left; font-weight: 400; }
+.orders-sheet-table tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: #fff; min-width: 240px; max-width: 340px; }
+.orders-sheet-table tbody tr.is-selected-row th, .orders-sheet-table tbody tr.is-selected-row td { background: #fffbeb; }
+.orders-sheet-table tbody tr.is-legacy-row th, .orders-sheet-table tbody tr.is-legacy-row td { background: #fafbfc; }
+.orders-sheet-table tbody tr.is-legacy-row.is-selected-row th, .orders-sheet-table tbody tr.is-legacy-row.is-selected-row td { background: #fffbeb; }
+.orders-section-divider-row td { background: #f1f5f9 !important; color: #475569; font-size: 12px; font-weight: 750; letter-spacing: .02em; padding: 8px 12px !important; border-top: 2px solid #cbd5e1; }
+
+.order-cell-title strong { font-size: 13.5px; color: var(--ink); line-height: 1.3; display: block; }
+.order-cell-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; }
+.order-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); }
+.order-cell-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.order-cell-warning { font-size: 11.5px; font-weight: 700; color: #b45309; margin-top: 4px; }
+.order-cell-note { font-size: 11.5px; color: #0369a1; margin-top: 3px; }
+.order-price-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.order-cmp-btn { margin-top: 4px; padding: 3px 8px; border-radius: 6px; border: 1px solid transparent; font-size: 11px; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.order-cmp-btn.is-cheaper { background: #dcfce7; color: #166534; border-color: #86efac; }
+.order-cmp-btn.is-pricier { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.order-cmp-btn.is-equal { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+.order-why-btn { display: block; margin-top: 3px; padding: 0; border: 0; background: none; color: #0369a1; font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.order-qty-cell { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.order-qty-cell input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent-dark); cursor: pointer; }
+.order-qty-input { width: 84px !important; padding: 7px 8px !important; font-weight: 700; text-align: right; }
+
+.order-stock-badge.agotado_inactivo { background: #f1f5f9; color: #64748b; }
+
+.orders-sticky-bar { position: sticky; inset-block-end: 12px; z-index: 10; margin-top: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #d4a017; border-radius: 12px; background: #fffdf5; box-shadow: 0 10px 28px rgba(15, 23, 42, .14); }
+.orders-sticky-summary { display: flex; flex-direction: column; gap: 2px; }
+.orders-sticky-summary strong { font-size: 14px; color: var(--ink); }
+.orders-sticky-summary span { font-size: 12.5px; color: var(--muted); }
+.orders-load-more { margin: 14px; }
+
+.orders-settings-check { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; padding-bottom: 10px; }
+.orders-settings-check input { width: auto !important; }
+
+/* Native light-dismiss comparison & formula dialog */
+.order-compare-dialog { border: 0; border-radius: 14px; width: min(860px, 94vw); max-height: 86vh; padding: 0; box-shadow: 0 24px 70px rgba(15, 23, 42, .32); color: var(--ink); overflow: hidden; }
+.order-compare-dialog::backdrop { background: rgba(15, 23, 42, .55); backdrop-filter: blur(2px); }
+.order-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: #f8fafc; }
+.order-dialog-header h3 { margin: 0; font-size: 16px; }
+.order-dialog-body { padding: 18px 20px; overflow: auto; max-height: calc(86vh - 68px); }
+.order-dialog-subtitle { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.order-dialog-table-wrap { overflow-x: auto; }
+.is-current-provider-row td { background: #fffbeb; }
+.order-btn-xs { min-height: 30px; padding: 4px 10px; font-size: 12px; }
+.order-formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 0; }
+.order-formula-grid > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfc; }
+.order-formula-grid dt { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.order-formula-grid dd { margin: 0; font-size: 14px; font-weight: 750; color: var(--ink); }
+
+@container (width < 720px) {
+  .orders-sheet-table, .orders-sheet-table thead, .orders-sheet-table tbody, .orders-sheet-table tr, .orders-sheet-table th, .orders-sheet-table td { display: block; }
+  .orders-sheet-table thead { display: none; }
+  .orders-sheet-table tbody tr { margin: 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .orders-sheet-table tbody th { position: sticky; inset-block-start: 0; z-index: 2; max-width: none; min-width: 0; background: #f8fafc; border-bottom: 1px solid var(--line); }
+  .orders-sheet-table tbody td { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; }
+  .orders-sheet-table tbody td::before { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .orders-sheet-table tbody td:nth-child(2)::before { content: var(--label-2) ": "; }
+  .orders-sheet-table tbody td:nth-child(3)::before { content: var(--label-3) ": "; }
+  .orders-sheet-table tbody td:nth-child(4)::before { content: var(--label-4) ": "; }
+  .orders-sheet-table tbody td:nth-child(5)::before { content: var(--label-5) ": "; }
+  .orders-sheet-table tbody td:nth-child(6)::before { content: var(--label-6) ": "; }
+  .orders-sheet-table tbody td:nth-child(7)::before { content: var(--label-7) ": "; }
+  .orders-section-divider-row { border: 0 !important; margin: 12px 10px 4px !important; }
+  .orders-section-divider-row td::before { content: none !important; }
+}

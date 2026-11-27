@@ -451,7 +451,9 @@
         <header class="app-header">
           <div><p class="product-name">COMPRAS</p><h1>Pedidos a proveedores</h1></div>
           <div class="orders-actions orders-header-actions">
+            <button id="orderProductsNav" class="button button-secondary" type="button">Vista por productos</button>
             <button id="orderHistoryNav" class="button button-secondary" type="button">Seguimiento</button>
+            <button id="orderSettingsNav" class="button button-secondary" type="button">Parámetros</button>
             <button id="orderCartNav" class="button button-primary" type="button">Revisar selección (0)</button>
           </div>
         </header>
@@ -459,30 +461,76 @@
           <nav id="ordersNavigation" class="orders-navigation" hidden>
             <button id="orderBack" class="button button-secondary" type="button">← Volver</button>
             <span id="orderBreadcrumb"></span>
-            <button id="orderHomeNav" class="orders-text-button" type="button">Inicio de pedidos</button>
+            <button id="orderHomeNav" class="orders-text-button" type="button">Todos los proveedores</button>
           </nav>
           <p id="ordersStatus" role="status" aria-live="polite"></p>
-          <section data-order-view="home" id="ordersEntry">
-            <div class="orders-intro"><p class="orders-eyebrow">NUEVO PEDIDO</p><h2>¿Cómo quieres comenzar?</h2><p>Elige el punto de partida para preparar tu compra.</p></div>
-            <div class="orders-entry-grid">
-              <button id="orderProductsNav" class="orders-entry-card" type="button"><span class="orders-entry-icon" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></span><span class="orders-entry-title">Productos</span><span class="orders-entry-description">Revisa lo que necesitas y compara proveedores vinculados.</span><span class="orders-entry-link">Explorar productos <span aria-hidden="true">→</span></span></button>
-              <button id="orderProvidersNav" class="orders-entry-card" type="button"><span class="orders-entry-icon" aria-hidden="true"><i class="fa-solid fa-truck-field"></i></span><span class="orders-entry-title">Proveedores</span><span class="orders-entry-description">Elige un proveedor y prepara el pedido con sus productos.</span><span class="orders-entry-link">Elegir proveedor <span aria-hidden="true">→</span></span></button>
+
+          <section data-order-view="providers" id="ordersProvidersView">
+            <div class="orders-section-heading">
+              <div>
+                <p class="orders-eyebrow">PEDIDOS POR PROVEEDOR</p>
+                <h2>Selecciona un proveedor</h2>
+                <p>Ordenados por urgencia real. Priorizamos productos confirmados por factura/XML sobre referencias anteriores.</p>
+              </div>
+              <div class="orders-provider-quickfilters">
+                <label class="orders-toggle-pill">
+                  <input id="orderOnlyUrgentProviders" type="checkbox">
+                  <span>Solo con urgentes</span>
+                </label>
+              </div>
+            </div>
+            <label class="orders-search">Buscar proveedor<input id="orderProviderSearch" type="search" placeholder="Nombre del proveedor o vendedor"></label>
+            <div id="ordersProviders" class="orders-provider-list"></div>
+          </section>
+
+          <section data-order-view="provider-sheet" hidden>
+            <div class="orders-section-heading orders-sheet-heading">
+              <div>
+                <p class="orders-eyebrow" id="orderSheetMeta">HOJA DE PEDIDO</p>
+                <h2 id="orderSheetTitle">Productos del proveedor</h2>
+                <p id="orderSheetSubtitle">Primero aparecen los productos con vínculo confirmado por factura/XML.</p>
+              </div>
+              <div class="orders-actions">
+                <button id="orderSelectUrgentBtn" class="button button-secondary" type="button">Seleccionar urgentes</button>
+                <button id="orderClearProviderBtn" class="button button-secondary" type="button">Limpiar selección</button>
+              </div>
+            </div>
+            <div id="orderSheetTabs" class="orders-sheet-tabs" role="tablist" aria-label="Filtros de productos del proveedor"></div>
+            <div class="orders-sheet-toolbar">
+              <label class="orders-search orders-search-inline">Buscar en proveedor<input id="orderSheetSearch" type="search" placeholder="Código, nombre o código proveedor"></label>
+              <label class="orders-toggle-pill">
+                <input id="orderIncludeLegacy" type="checkbox" checked>
+                <span>Incluir ref. inventario</span>
+              </label>
+            </div>
+            <div id="orderSheetContainer" tabindex="0" role="region" aria-labelledby="orderSheetTitle" class="orders-table-wrapper"></div>
+            <div id="orderStickyBar" class="orders-sticky-bar" hidden>
+              <div class="orders-sticky-summary">
+                <strong id="orderStickyCount">0 productos seleccionados</strong>
+                <span id="orderStickyTotal">Estimado neto $0.00</span>
+              </div>
+              <div class="orders-actions">
+                <button id="orderStickyReviewBtn" class="button button-primary" type="button">Revisar y guardar pedido →</button>
+              </div>
             </div>
           </section>
-          <section data-order-view="providers" hidden><div class="orders-section-heading"><div><p class="orders-eyebrow">POR PROVEEDOR</p><h2>Selecciona un proveedor</h2><p>Consulta sus productos vinculados y necesidades de reposición.</p></div></div><label class="orders-search">Buscar proveedor<input id="orderProviderSearch" type="search" placeholder="Nombre del proveedor"></label><div id="ordersProviders" class="orders-provider-list"></div></section>
+
           <section data-order-view="products" hidden>
-            <div class="orders-section-heading"><div><p class="orders-eyebrow">SELECCIÓN DE PRODUCTOS</p><h2 id="orderProductsTitle">Necesidades de compra</h2><p>Compara el costo por unidad y elige la presentación del proveedor.</p></div><button id="orderSettingsNav" class="button button-secondary" type="button">Ajustar análisis</button></div>
+            <div class="orders-section-heading"><div><p class="orders-eyebrow">VISTA SECUNDARIA · TODOS LOS PRODUCTOS</p><h2 id="orderProductsTitle">Necesidades globales de compra</h2><p>Explora productos de toda la ferretería, compara proveedores o revisa ítems sin vínculo.</p></div></div>
             <div id="ordersHome" class="orders-home"></div>
             <label class="orders-search">Buscar productos<input id="orderSearch" type="search" placeholder="Código o nombre"></label><div id="ordersProducts"></div>
           </section>
-          <section data-order-view="cart" hidden><div class="orders-section-heading"><div><p class="orders-eyebrow">REVISIÓN</p><h2>Preparar pedidos</h2><p>Tu selección se agrupa por proveedor. Revisa cada pedido antes de guardarlo.</p></div></div><div id="ordersCart"></div></section>
+
+          <section data-order-view="cart" hidden><div class="orders-section-heading"><div><p class="orders-eyebrow">REVISIÓN</p><h2>Preparar pedidos</h2><p>Tu selección se agrupa por proveedor. Revisa cantidades, notas y fecha esperada antes de guardar.</p></div></div><div id="ordersCart"></div></section>
           <section data-order-view="history" hidden><div class="orders-section-heading"><div><p class="orders-eyebrow">SEGUIMIENTO</p><h2>Pedidos guardados</h2><p>Revisa el estado, las entregas y las facturas de cada pedido.</p></div></div><div id="ordersHistory" class="orders-history-card"></div></section>
           <section data-order-view="detail" hidden><div id="ordersDetail"></div></section>
-          <section data-order-view="settings" hidden><div class="orders-section-heading"><div><p class="orders-eyebrow">REPOSICIÓN</p><h2>Ajustar análisis</h2><p>Define el período de ventas y la cobertura que quieres mantener.</p></div></div><div class="orders-settings">
-            <label>Ventas de los últimos días<input id="orderDays" type="number" min="7" max="90" value="21"></label>
-            <label>Cobertura deseada (días)<input id="orderCoverage" type="number" min="1" max="180" value="21"></label>
-            <label>Seguridad (días)<input id="orderSafety" type="number" min="0" max="60" value="7"></label>
-            <button id="orderRefresh" type="button" class="button button-primary">Aplicar y volver</button>
+          <section data-order-view="settings" hidden><div class="orders-section-heading"><div><p class="orders-eyebrow">FÓRMULAS DE REPOSICIÓN</p><h2>Ajustar parámetros del análisis</h2><p>El cálculo pondera ventas de 30, 90 y 180 días, clasificación ABC y variabilidad semanal.</p></div></div><div class="orders-settings">
+            <label>Cobertura base (días)<input id="orderCoverage" type="number" min="1" max="180" value="21"></label>
+            <label>Colchón de seguridad (días)<input id="orderSafety" type="number" min="0" max="60" value="7"></label>
+            <label>Plazo entrega base (días)<input id="orderLead" type="number" min="0" max="60" value="3"></label>
+            <label class="orders-settings-check"><input id="orderAutoCycle" type="checkbox" checked><span>Usar ciclo real de facturas por proveedor cuando exista</span></label>
+            <input id="orderDays" type="hidden" value="21">
+            <button id="orderRefresh" type="button" class="button button-primary">Aplicar y recalcular</button>
           </div></section>
         </main>
       </section>
